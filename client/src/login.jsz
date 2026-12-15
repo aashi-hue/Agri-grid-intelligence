@@ -1,0 +1,113 @@
+
+import { useState } from "react";
+import "./Login.css";
+
+function Login({ onBack }) {
+  const [isLogin, setIsLogin] = useState(true);
+  const [role, setRole] = useState("Farmer");
+
+  return (
+    <div className="login-page">
+      <nav className="login-nav">
+        <a href="#" className="login-brand" onClick={onBack}>
+          <span className="brand-mark">A</span>
+          agri<span>grid</span>
+        </a>
+        <button className="back-home" onClick={onBack}>
+          ← Back to home
+        </button>
+      </nav>
+
+      <main className="login-layout">
+        <section className="login-visual">
+          <div className="visual-overlay">
+            <p className="visual-label">AGRICULTURE. REIMAGINED.</p>
+            <h1>
+              A more connected
+              <br />
+              agricultural future.
+            </h1>
+            <p>
+              Bringing farmers, aggregators, transporters and
+              processors together in one intelligent network.
+            </p>
+          </div>
+        </section>
+
+        <section className="login-form-section">
+          <div className="login-card">
+            <p className="form-eyebrow">WELCOME TO AGRIGRID</p>
+
+            <h2>{isLogin ? "Welcome back." : "Join the network."}</h2>
+
+            <p className="form-description">
+              {isLogin
+                ? "Sign in to continue to your AgriGrid account."
+                : "Create an account to get started with AgriGrid."}
+            </p>
+
+            <div className="auth-switch">
+              <button
+                className={isLogin ? "active" : ""}
+                onClick={() => setIsLogin(true)}
+              >
+                Login
+              </button>
+              <button
+                className={!isLogin ? "active" : ""}
+                onClick={() => setIsLogin(false)}
+              >
+                Sign up
+              </button>
+            </div>
+
+            {!isLogin && (
+              <label>
+                Full name
+                <input type="text" placeholder="Enter your full name" />
+              </label>
+            )}
+
+            <label>
+              Email address
+              <input type="email" placeholder="you@example.com" />
+            </label>
+
+            <label>
+              Password
+              <input type="password" placeholder="Enter your password" />
+            </label>
+
+            {!isLogin && (
+              <label>
+                I am joining as
+                <select value={role} onChange={(e) => setRole(e.target.value)}>
+                  <option>Farmer</option>
+                  <option>Aggregator</option>
+                  <option>Transporter</option>
+                  <option>Processor</option>
+                </select>
+              </label>
+            )}
+
+            {isLogin && (
+              <div className="forgot-password">
+                <a href="#forgot-password">Forgot password?</a>
+              </div>
+            )}
+
+            <button className="login-submit">
+              {isLogin ? "Sign in to AgriGrid →" : "Create account →"}
+            </button>
+
+            <p className="terms">
+              By continuing, you agree to AgriGrid's terms and privacy policy.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+export default Login;

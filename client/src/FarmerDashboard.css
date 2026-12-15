@@ -1,0 +1,879 @@
+
+.farmer-dashboard {
+  min-height: 100vh;
+  display: flex;
+  background: #f5f3e9;
+  color: #405b47;
+  font-family: inherit;
+}
+
+.farmer-sidebar {
+  width: 245px;
+  flex-shrink: 0;
+  min-height: 100vh;
+  background: #eaece1;
+  padding: 30px 22px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #dedfd3;
+}
+
+.farmer-logo {
+  color: #405b47;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: bold;
+  text-decoration: none;
+  margin-bottom: 65px;
+}
+
+.farmer-logo span {
+  display: inline-grid;
+  place-items: center;
+  background: #405b47;
+  color: #f5f3e9;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  margin-right: 8px;
+  font-family: Georgia, serif;
+  font-size: 17px;
+}
+
+.sidebar-caption,
+.dashboard-eyebrow,
+.dashboard-breadcrumb {
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: #87917e;
+}
+
+.farmer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.farmer-nav a {
+  text-decoration: none;
+  color: #697564;
+  padding: 13px 14px;
+  font-size: 13px;
+  border-radius: 3px;
+  transition: .2s;
+}
+
+.farmer-nav a:hover,
+.farmer-nav a.active {
+  background: #dce3d5;
+  color: #344f3d;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 22px;
+  border-top: 1px solid #d5d9cd;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.farmer-avatar,
+.topbar-avatar {
+  display: grid;
+  place-items: center;
+  background: #405b47;
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.sidebar-bottom strong,
+.sidebar-bottom small {
+  display: block;
+  font-size: 12px;
+}
+
+.sidebar-bottom small {
+  color: #899081;
+  margin-top: 5px;
+}
+
+.farmer-main {
+  flex: 1;
+  min-width: 0;
+  padding: 0 5%;
+}
+
+.farmer-topbar {
+  height: 82px;
+  border-bottom: 1px solid #e3e1d6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.farmer-topbar p {
+  font-size: 12px;
+  color: #929589;
+  margin: 7px 0 0;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.notification-button {
+  border: 0;
+  background: transparent;
+  color: #536b55;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.farmer-welcome {
+  margin-top: 45px;
+  padding: 42px 45px;
+  background: #e8ebdf;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.farmer-welcome h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(38px, 4vw, 55px);
+  font-weight: normal;
+  margin: 16px 0;
+}
+
+.farmer-welcome h1 em,
+.farmer-bottom-banner h2 {
+  color: #82947e;
+}
+
+.farmer-welcome p,
+.farmer-quick-actions > p {
+  color: #81877b;
+  line-height: 1.8;
+  font-size: 14px;
+  max-width: 480px;
+}
+
+.welcome-decoration {
+  font-size: 110px;
+  color: #c4cebb;
+  padding-right: 35px;
+}
+
+.farmer-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 25px;
+  border: 1px solid #e3e1d6;
+  background: #fbfaf4;
+}
+
+.farmer-stat {
+  padding: 25px 22px;
+  border-right: 1px solid #e3e1d6;
+}
+
+.farmer-stat:last-child {
+  border-right: 0;
+}
+
+.stat-label {
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  color: #89917e;
+  font-weight: bold;
+}
+
+.farmer-stat h2 {
+  font-family: Georgia, serif;
+  font-size: 34px;
+  font-weight: normal;
+  margin: 18px 0 5px;
+}
+
+.farmer-stat h2 small {
+  font-size: 14px;
+}
+
+.farmer-stat p {
+  color: #929589;
+  font-size: 11px;
+  margin: 0;
+}
+
+.farmer-content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(230px, .9fr);
+  gap: 28px;
+  margin-top: 55px;
+}
+
+.dashboard-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 22px;
+}
+
+.dashboard-section-heading h2,
+.farmer-quick-actions h2 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  font-size: 28px;
+  margin: 10px 0 0;
+}
+
+.dashboard-section-heading a {
+  text-decoration: none;
+  color: #526d54;
+  font-size: 12px;
+}
+
+.listing-table {
+  background: #fbfaf4;
+  border: 1px solid #e3e1d6;
+}
+
+.listing-table-head,
+.listing-row {
+  display: grid;
+  grid-template-columns: 1.5fr .9fr 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 17px;
+}
+
+.listing-table-head {
+  color: #929589;
+  font-size: 9px;
+  letter-spacing: 1px;
+  border-bottom: 1px solid #e5e3d9;
+}
+
+.listing-row {
+  border-bottom: 1px solid #eae8de;
+}
+
+.listing-row:last-child {
+  border-bottom: 0;
+}
+
+.listing-material {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.material-icon {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  background: #e8eddf;
+  border-radius: 50%;
+  font-size: 19px;
+}
+
+.listing-material strong,
+.listing-material small {
+  display: block;
+}
+
+.listing-material strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.listing-material small {
+  font-size: 10px;
+  color: #999d90;
+  margin-top: 5px;
+}
+
+.listing-quantity {
+  font-size: 12px;
+}
+
+.listing-status {
+  font-size: 10px;
+  padding: 7px 9px;
+  border-radius: 20px;
+  text-align: center;
+  width: fit-content;
+}
+
+.listing-status.available {
+  background: #e3ecdd;
+  color: #4d7250;
+}
+
+.listing-status.pending {
+  background: #f0ead7;
+  color: #8a7646;
+}
+
+.listing-status.collected {
+  background: #e6e8e1;
+  color: #687364;
+}
+
+.farmer-quick-actions {
+  padding: 28px;
+  background: #e8ebdf;
+  align-self: start;
+}
+
+.farmer-quick-actions h2 {
+  font-size: 29px;
+  line-height: 1.2;
+  margin-top: 17px;
+}
+
+.farmer-quick-actions > p {
+  font-size: 12px;
+  margin: 13px 0 25px;
+}
+
+.farmer-action-primary,
+.farmer-action-secondary {
+  display: block;
+  text-decoration: none;
+  text-align: center;
+  padding: 14px;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.farmer-action-primary {
+  background: #405b47;
+  color: white;
+}
+
+.farmer-action-secondary {
+  border: 1px solid #bfc9b8;
+  color: #405b47;
+}
+
+.farmer-help {
+  border-top: 1px solid #d2d9ca;
+  margin-top: 28px;
+  padding-top: 22px;
+  display: flex;
+  gap: 12px;
+}
+
+.farmer-help > span {
+  font-size: 22px;
+}
+
+.farmer-help strong {
+  font-family: Georgia, serif;
+  font-size: 14px;
+}
+
+.farmer-help p {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #81877b;
+}
+
+.farmer-bottom-banner {
+  margin-top: 55px;
+  padding: 35px 40px;
+  background: #405b47;
+  color: #f5f3e9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.farmer-bottom-banner .dashboard-eyebrow {
+  color: #c0cdb9;
+}
+
+.farmer-bottom-banner h2 {
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: normal;
+  margin: 13px 0;
+}
+
+.farmer-bottom-banner p {
+  color: #d5ddcf;
+  font-size: 12px;
+}
+
+.banner-symbol {
+  font-size: 65px;
+  color: #aabca4;
+}
+
+.farmer-footer {
+  padding: 25px 0;
+  display: flex;
+  justify-content: space-between;
+  color: #999d90;
+  font-size: 10px;
+}
+
+@media (max-width: 1000px) {
+  .farmer-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .farmer-stat:nth-child(2) {
+    border-right: 0;
+  }
+  .farmer-content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .farmer-sidebar {
+    display: none;
+  }
+  .farmer-main {
+    padding: 0 18px;
+  }
+  .farmer-welcome {
+    padding: 28px 22px;
+  }
+  .welcome-decoration {
+    display: none;
+  }
+  .farmer-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .farmer-stat {
+    padding: 18px 12px;
+  }
+  .listing-table-head,
+  .listing-row {
+    grid-template-columns: 1.2fr .8fr;
+  }
+  .listing-table-head span:last-child {
+    display: none;
+  }
+  .listing-row .listing-status {
+    grid-column: 1 / -1;
+  }
+  .farmer-bottom-banner {
+    padding: 25px;
+  }
+  .banner-symbol {
+    display: none;
+  }
+}
+
+/* AGGREGATOR DASHBOARD - DISTINCT THEME */
+
+.aggregator-dashboard .farmer-sidebar {
+  background: #263f46;
+}
+
+.aggregator-dashboard .farmer-logo {
+  color: #f4f5ed;
+}
+
+.aggregator-dashboard .farmer-logo span {
+  background: #b7d8d1;
+  color: #263f46;
+}
+
+.aggregator-dashboard .sidebar-caption {
+  color: #a8c5c1;
+}
+
+.aggregator-dashboard .farmer-nav a {
+  color: #d5e4df;
+}
+
+.aggregator-dashboard .farmer-nav a.active {
+  background: #45666a;
+  color: white;
+}
+
+.aggregator-dashboard .sidebar-bottom {
+  border-color: #557074;
+}
+
+.aggregator-dashboard .sidebar-bottom strong,
+.aggregator-dashboard .sidebar-bottom small {
+  color: #f4f5ed;
+}
+
+.aggregator-dashboard .farmer-avatar,
+.aggregator-dashboard .topbar-avatar {
+  background: #b7d8d1;
+  color: #263f46;
+}
+
+.aggregator-dashboard .farmer-welcome {
+  background: #e1eeec;
+}
+
+.aggregator-dashboard .dashboard-eyebrow {
+  color: #527e7c;
+}
+
+.aggregator-dashboard .farmer-stat {
+  border-top: 3px solid #6c9c99;
+}
+
+.aggregator-dashboard .farmer-action-primary {
+  background: #355e62;
+  color: white;
+}
+
+.aggregator-dashboard .farmer-action-primary:hover {
+  background: #263f46;
+}
+
+.aggregator-dashboard .farmer-bottom-banner {
+  background: #dceae7;
+}
+
+/* TRANSPORTER DASHBOARD - TERRACOTTA THEME */
+
+.transporter-dashboard .farmer-sidebar {
+  background: #754638;
+}
+
+.transporter-dashboard .farmer-logo {
+  color: #fff7ec;
+}
+
+.transporter-dashboard .farmer-logo span {
+  background: #f2c99f;
+  color: #754638;
+}
+
+.transporter-dashboard .sidebar-caption {
+  color: #e9c8ae;
+}
+
+.transporter-dashboard .farmer-nav a {
+  color: #f4dfce;
+}
+
+.transporter-dashboard .farmer-nav a.active {
+  background: #98634c;
+  color: white;
+}
+
+.transporter-dashboard .sidebar-bottom {
+  border-color: #a47761;
+}
+
+.transporter-dashboard .sidebar-bottom strong,
+.transporter-dashboard .sidebar-bottom small {
+  color: #fff7ec;
+}
+
+.transporter-dashboard .farmer-avatar,
+.transporter-dashboard .topbar-avatar {
+  background: #f2c99f;
+  color: #754638;
+}
+
+.transporter-dashboard .transporter-logout {
+  margin-left: auto;
+  padding: 9px 12px;
+  border: 1px solid #d6b19b;
+  background: transparent;
+  color: #fff7ec;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.transporter-dashboard .transporter-hero {
+  background: #f1e0d0;
+  padding: 42px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.transporter-dashboard .transporter-eyebrow {
+  color: #a66a43;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.transporter-dashboard .transporter-hero h1 {
+  color: #754638;
+  font-family: Georgia, serif;
+  font-size: clamp(35px, 4vw, 52px);
+  font-weight: normal;
+  margin: 18px 0;
+}
+
+.transporter-dashboard .transporter-hero h1 em {
+  color: #a66a43;
+}
+
+.transporter-dashboard .transporter-hero p {
+  color: #806d5c;
+  line-height: 1.8;
+  max-width: 470px;
+}
+
+.transporter-dashboard .transporter-hero-icon {
+  font-size: 85px;
+  color: #b77c56;
+}
+
+.transporter-dashboard .transporter-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 40px;
+}
+
+.transporter-dashboard .transporter-stats article {
+  background: #fffaf4;
+  border: 1px solid #ead9c9;
+  border-top: 4px solid #b77c56;
+  padding: 25px;
+}
+
+.transporter-dashboard .transporter-stats article > span {
+  color: #927c6b;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.transporter-dashboard .transporter-stats h2 {
+  color: #754638;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  margin: 18px 0 8px;
+}
+
+.transporter-dashboard .transporter-stats h2 small {
+  font-size: 14px;
+}
+
+.transporter-dashboard .transporter-stats p {
+  color: #9b8b7c;
+  font-size: 12px;
+}
+
+.transporter-dashboard .transporter-jobs {
+  margin-bottom: 40px;
+}
+
+.transporter-dashboard .transporter-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.transporter-dashboard .transporter-heading h2 {
+  color: #754638;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: normal;
+  margin: 10px 0;
+}
+
+.transporter-dashboard .transporter-job-count {
+  background: #f1e0d0;
+  color: #754638;
+  padding: 9px 14px;
+  font-size: 12px;
+}
+
+.transporter-dashboard .transporter-tabs {
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px solid #ead9c9;
+  margin: 22px 0;
+}
+
+.transporter-dashboard .transporter-tabs button {
+  background: transparent;
+  border: 0;
+  padding: 13px 16px;
+  color: #927c6b;
+  cursor: pointer;
+  font: inherit;
+}
+
+.transporter-dashboard .transporter-tabs button.selected {
+  color: #754638;
+  border-bottom: 3px solid #b77c56;
+  font-weight: bold;
+}
+
+.transporter-dashboard .transporter-job-list {
+  display: grid;
+  gap: 16px;
+}
+
+.transporter-dashboard .transporter-job {
+  background: #fffaf4;
+  border: 1px solid #ead9c9;
+  padding: 25px;
+}
+
+.transporter-dashboard .transporter-job-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.transporter-dashboard .transporter-material-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: #f1e0d0;
+  color: #754638;
+  font-size: 22px;
+}
+
+.transporter-dashboard .transporter-status {
+  color: #98613f;
+  background: #f7e5d1;
+  padding: 7px 11px;
+  font-size: 11px;
+}
+
+.transporter-dashboard .transporter-status.done {
+  background: #e4eadb;
+  color: #506b46;
+}
+
+.transporter-dashboard .transporter-job h3 {
+  color: #754638;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: normal;
+  margin: 18px 0;
+}
+
+.transporter-dashboard .transporter-job-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.transporter-dashboard .transporter-job-details p {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.transporter-dashboard .transporter-job-details p span {
+  color: #9b8b7c;
+  font-size: 11px;
+}
+
+.transporter-dashboard .transporter-job-details strong {
+  color: #754638;
+  font-size: 13px;
+}
+
+.transporter-dashboard .transporter-complete {
+  background: #754638;
+  color: #fff7ec;
+  border: none;
+  padding: 13px 18px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.transporter-dashboard .transporter-complete:hover {
+  background: #98634c;
+}
+
+.transporter-dashboard .transporter-empty {
+  background: #f7ede1;
+  padding: 45px 25px;
+  text-align: center;
+}
+
+.transporter-dashboard .transporter-empty > span {
+  color: #b77c56;
+  font-size: 32px;
+}
+
+.transporter-dashboard .transporter-empty h3 {
+  color: #754638;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: normal;
+}
+
+.transporter-dashboard .transporter-empty p {
+  color: #927c6b;
+  font-size: 13px;
+}
+
+.transporter-dashboard .transporter-footer-banner {
+  background: #754638;
+  color: #fff7ec;
+  padding: 35px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+}
+
+.transporter-dashboard .transporter-footer-banner > div > span {
+  color: #f2c99f;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.transporter-dashboard .transporter-footer-banner h2 {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  font-weight: normal;
+}
+
+.transporter-dashboard .transporter-footer-banner p {
+  color: #f0daca;
+  line-height: 1.7;
+  max-width: 480px;
+  font-size: 13px;
+}
+
+.transporter-dashboard .transporter-banner-icon {
+  font-size: 55px;
+  color: #f2c99f;
+}
+
+@media (max-width: 760px) {
+  .transporter-dashboard .transporter-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .transporter-dashboard .transporter-job-details {
+    grid-template-columns: 1fr;
+  }
+
+  .transporter-dashboard .transporter-hero {
+    padding: 25px;
+  }
+}
