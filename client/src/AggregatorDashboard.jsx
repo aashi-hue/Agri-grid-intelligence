@@ -40,7 +40,7 @@ function AggregatorDashboard({ onLogout }) {
   };
 
   return (
-    <div className="farmer-dashboard aggregator-dashboard">
+    <div className="farmer-dashboard aggregator-dashboard aggregator-page">
       <aside className="farmer-sidebar">
         <a href="#" className="farmer-logo">
           <span>A</span> agrigrid
@@ -266,3 +266,4 @@ const listingCardStyle = {
 };
 
 export default AggregatorDashboard;
+

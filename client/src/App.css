@@ -599,3 +599,182 @@ td small {
     flex-direction: column;
   }
 }
+
+/* =================================
+   AGRIGRID - DASHBOARD COLOR THEMES
+================================= */
+
+/* FARMER - SAGE GREEN */
+
+.farmer-page {
+  --page-bg: #F5F7F0;
+  --sidebar-bg: #294532;
+  --sidebar-active: #49684D;
+  --hero-bg: #DCE9D8;
+  --accent: #527653;
+  --accent-dark: #365640;
+  --soft-bg: #E8F0E3;
+  --border-color: #DFE8D9;
+  background: var(--page-bg);
+}
+
+.farmer-page .sidebar {
+  background: var(--sidebar-bg);
+}
+
+.farmer-page .sidebar nav button.active,
+.farmer-page .sidebar nav button:hover {
+  background: var(--sidebar-active);
+}
+
+.farmer-page .hero {
+  background: var(--hero-bg);
+}
+
+.farmer-page .primary {
+  background: var(--accent-dark);
+}
+
+.farmer-page .secondary,
+.farmer-page .value-result {
+  background: var(--soft-bg);
+  color: var(--accent-dark);
+}
+
+.farmer-page .eyebrow,
+.farmer-page .text-btn,
+.farmer-page .link {
+  color: var(--accent);
+}
+
+
+/* AGGREGATOR - SOFT BLUE */
+
+.aggregator-page {
+  --page-bg: #F3F7FB;
+  --sidebar-bg: #263F59;
+  --sidebar-active: #426484;
+  --hero-bg: #DCE8F5;
+  --accent: #52799F;
+  --accent-dark: #345777;
+  --soft-bg: #E5EEF8;
+  --border-color: #DCE6F0;
+  background: var(--page-bg);
+}
+
+.aggregator-page .sidebar {
+  background: var(--sidebar-bg);
+}
+
+.aggregator-page .sidebar nav button.active,
+.aggregator-page .sidebar nav button:hover {
+  background: var(--sidebar-active);
+}
+
+.aggregator-page .hero {
+  background: var(--hero-bg);
+}
+
+.aggregator-page .primary {
+  background: var(--accent-dark);
+}
+
+.aggregator-page .secondary,
+.aggregator-page .value-result {
+  background: var(--soft-bg);
+  color: var(--accent-dark);
+}
+
+.aggregator-page .eyebrow,
+.aggregator-page .text-btn,
+.aggregator-page .link {
+  color: var(--accent);
+}
+
+
+/* TRANSPORTER - TERRACOTTA */
+
+.transporter-page {
+  --page-bg: #FBF5F0;
+  --sidebar-bg: #654633;
+  --sidebar-active: #896348;
+  --hero-bg: #F3DFD1;
+  --accent: #A76A48;
+  --accent-dark: #805038;
+  --soft-bg: #F6E9DF;
+  --border-color: #EADCD1;
+  background: var(--page-bg);
+}
+
+.transporter-page .sidebar {
+  background: var(--sidebar-bg);
+}
+
+.transporter-page .sidebar nav button.active,
+.transporter-page .sidebar nav button:hover {
+  background: var(--sidebar-active);
+}
+
+.transporter-page .hero {
+  background: var(--hero-bg);
+}
+
+.transporter-page .primary {
+  background: var(--accent-dark);
+}
+
+.transporter-page .secondary,
+.transporter-page .value-result {
+  background: var(--soft-bg);
+  color: var(--accent-dark);
+}
+
+.transporter-page .eyebrow,
+.transporter-page .text-btn,
+.transporter-page .link {
+  color: var(--accent);
+}
+
+
+/* PROCESSOR - LAVENDER */
+
+.processor-page {
+  --page-bg: #F8F5FB;
+  --sidebar-bg: #493B5D;
+  --sidebar-active: #705B88;
+  --hero-bg: #E8DFF2;
+  --accent: #80639C;
+  --accent-dark: #634B7A;
+  --soft-bg: #EFE7F5;
+  --border-color: #E5DCEC;
+  background: var(--page-bg);
+}
+
+.processor-page .sidebar {
+  background: var(--sidebar-bg);
+}
+
+.processor-page .sidebar nav button.active,
+.processor-page .sidebar nav button:hover {
+  background: var(--sidebar-active);
+}
+
+.processor-page .hero {
+  background: var(--hero-bg);
+}
+
+.processor-page .primary {
+  background: var(--accent-dark);
+}
+
+.processor-page .secondary,
+.processor-page .value-result {
+  background: var(--soft-bg);
+  color: var(--accent-dark);
+}
+
+.processor-page .eyebrow,
+.processor-page .text-btn,
+.processor-page .link {
+  color: var(--accent);
+}
