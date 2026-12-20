@@ -1,3 +1,5 @@
+
+import "./DashboardThemes.css";
 import { useEffect, useState } from "react";
 import {
   MapContainer,
@@ -36,6 +38,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [authMode, setAuthMode] = useState("login");
+  const [showAuth, setShowAuth] = useState(false);
 
   const [auth, setAuth] = useState({
     name: "",
@@ -81,25 +84,57 @@ export default function App() {
     if (!user) return;
 
     try {
-      const [l, s, b] = await Promise.all([
-        api("/api/listings"),
-        api("/api/map/supply"),
-        api("/api/batches")
-      ]);
+      const listingsResponse = await api("/api/listings");
 
-      setLots(l);
-      setSupply(s);
-      setBatches(b);
+      const listings = Array.isArray(listingsResponse)
+        ? listingsResponse
+        : listingsResponse.listings || [];
 
-      if (
-        ["Aggregator", "Processor"].includes(user.role)
-      ) {
-        setSuggestions(
-          await api("/api/matching/suggestions")
-        );
+      setLots(listings);
+    } catch (error) {
+      setNotice(error.message);
+      return;
+    }
+
+    try {
+      const supplyResponse = await api("/api/map/supply");
+
+      const supplyData = Array.isArray(supplyResponse)
+        ? supplyResponse
+        : supplyResponse.supply || supplyResponse.cells || [];
+
+      setSupply(supplyData);
+    } catch (error) {
+      console.warn("Supply map unavailable:", error.message);
+      setSupply([]);
+    }
+
+    try {
+      const batchesResponse = await api("/api/batches");
+
+      const batchesData = Array.isArray(batchesResponse)
+        ? batchesResponse
+        : batchesResponse.batches || [];
+
+      setBatches(batchesData);
+    } catch (error) {
+      console.warn("Batches unavailable:", error.message);
+      setBatches([]);
+    }
+
+    if (["Aggregator", "Processor"].includes(user.role)) {
+      try {
+        const matchingResponse = await api("/api/matching/suggestions");
+
+        const matchingData = Array.isArray(matchingResponse)
+          ? matchingResponse
+          : matchingResponse.suggestions || [];
+
+        setSuggestions(matchingData);
+      } catch (error) {
+        console.warn("Matching unavailable:", error.message);
+        setSuggestions([]);
       }
-    } catch (e) {
-      setNotice(e.message);
     }
   }
 
@@ -142,8 +177,12 @@ export default function App() {
       await api("/api/listings", {
         method: "POST",
         body: JSON.stringify({
-          ...lot,
+          material: lot.name,
           quantity: Number(lot.quantity),
+          unit: "tonnes",
+          location: lot.location,
+          availabilityDate: lot.date,
+          qualityNotes: lot.notes,
           lat: Number(lot.lat),
           lng: Number(lot.lng),
           moisture: lot.moisture
@@ -255,8 +294,246 @@ export default function App() {
   ];
 
   if (!user) {
+    if (!showAuth) {
+      return (
+        <div className="onboarding">
+          <nav className="onboard-nav">
+            <div className="onboard-brand">
+              <span className="onboard-logo">A</span>
+              <div>
+                <strong>agrigrid</strong>
+                <small>INTELLIGENCE</small>
+              </div>
+            </div>
+
+            <div className="onboard-nav-actions">
+              <button
+                className="onboard-login"
+                onClick={() => {
+                  setAuthMode("login");
+                  setNotice("");
+                  setShowAuth(true);
+                }}
+              >
+                Log in
+              </button>
+
+              <button
+                className="onboard-nav-cta"
+                onClick={() => {
+                  setAuthMode("register");
+                  setNotice("");
+                  setShowAuth(true);
+                }}
+              >
+                Get started <span>↗</span>
+              </button>
+            </div>
+          </nav>
+
+          <main>
+            <section className="onboard-hero">
+              <div className="onboard-copy">
+                <div className="onboard-pill">
+                  <span className="live-dot"></span>
+                  THE FUTURE OF AGRICULTURAL SUPPLY CHAINS
+                </div>
+
+                <h1>
+                  Waste less.
+                  <br />
+                  <span>Grow more.</span>
+                  <br />
+                  Connect better.
+                </h1>
+
+                <p className="onboard-description">
+                  Bringing farmers, aggregators, transporters and
+                  processors together. Turn agricultural residue
+                  into valuable resources with one connected platform.
+                </p>
+
+                <div className="onboard-hero-actions">
+                  <button
+                    className="onboard-primary"
+                    onClick={() => {
+                      setAuthMode("register");
+                      setNotice("");
+                      setShowAuth(true);
+                    }}
+                  >
+                    Join the network <span>→</span>
+                  </button>
+
+                  <button
+                    className="onboard-secondary"
+                    onClick={() => {
+                      setAuthMode("login");
+                      setNotice("");
+                      setShowAuth(true);
+                    }}
+                  >
+                    I already have an account
+                  </button>
+                </div>
+
+                <div className="onboard-trust">
+                  <div className="trust-avatars">
+                    <span>F</span>
+                    <span>A</span>
+                    <span>T</span>
+                    <span>P</span>
+                  </div>
+                  <p>One network. Multiple possibilities.</p>
+                </div>
+              </div>
+
+              <div className="onboard-visual">
+                <div className="visual-glow"></div>
+
+                <div className="visual-topline">
+                  <span>AGRIGRID NETWORK</span>
+                  <span className="visual-status">
+                    <i></i> CONNECTED
+                  </span>
+                </div>
+
+                <div className="visual-center">
+                  <div className="orbit orbit-one"></div>
+                  <div className="orbit orbit-two"></div>
+
+                  <div className="visual-core">
+                    <span>✳</span>
+                    <strong>AgriGrid</strong>
+                    <small>ONE CONNECTED ECOSYSTEM</small>
+                  </div>
+
+                  <div className="orbit-node node-farmer">
+                    <span>🌾</span>
+                    <small>FARMERS</small>
+                  </div>
+
+                  <div className="orbit-node node-aggregator">
+                    <span>🤝</span>
+                    <small>AGGREGATORS</small>
+                  </div>
+
+                  <div className="orbit-node node-transporter">
+                    <span>🚛</span>
+                    <small>TRANSPORT</small>
+                  </div>
+
+                  <div className="orbit-node node-processor">
+                    <span>🏭</span>
+                    <small>PROCESSORS</small>
+                  </div>
+                </div>
+
+                <div className="visual-bottom">
+                  <div>
+                    <span className="visual-number">01</span>
+                    <strong>Discover</strong>
+                    <small>Find available residue</small>
+                  </div>
+
+                  <div>
+                    <span className="visual-number">02</span>
+                    <strong>Connect</strong>
+                    <small>Meet the right partners</small>
+                  </div>
+
+                  <div>
+                    <span className="visual-number">03</span>
+                    <strong>Deliver</strong>
+                    <small>Track the journey</small>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="onboard-features">
+              <div className="feature-intro">
+                <span>BUILT FOR THE ENTIRE ECOSYSTEM</span>
+                <h2>
+                  Every part of the journey.
+                  <br />
+                  <em>One smarter platform.</em>
+                </h2>
+              </div>
+
+              <div className="feature-grid">
+                <article className="feature-card">
+                  <div className="feature-icon">🌱</div>
+                  <span>01 / SUPPLY</span>
+                  <h3>Discover supply</h3>
+                  <p>
+                    Find agricultural residue listings, quantities,
+                    locations and availability in one place.
+                  </p>
+                </article>
+
+                <article className="feature-card">
+                  <div className="feature-icon">🔗</div>
+                  <span>02 / MATCHING</span>
+                  <h3>Make connections</h3>
+                  <p>
+                    Bring the right farmers, aggregators and
+                    processing facilities together.
+                  </p>
+                </article>
+
+                <article className="feature-card">
+                  <div className="feature-icon">📍</div>
+                  <span>03 / TRACEABILITY</span>
+                  <h3>Track every step</h3>
+                  <p>
+                    Follow collection, transportation and delivery
+                    through a connected supply chain.
+                  </p>
+                </article>
+              </div>
+            </section>
+
+            <section className="onboard-bottom-cta">
+              <div>
+                <span>YOUR NEXT STEP STARTS HERE</span>
+                <h2>Be part of a better supply chain.</h2>
+                <p>
+                  Create your account and find your place in the
+                  AgriGrid network.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setAuthMode("register");
+                  setNotice("");
+                  setShowAuth(true);
+                }}
+              >
+                Create your account <span>↗</span>
+              </button>
+            </section>
+          </main>
+
+          <footer className="onboard-footer">
+            <strong>agrigrid</strong>
+            <span>Building a more connected, circular future.</span>
+            <span>© 2026 AgriGrid Intelligence</span>
+          </footer>
+        </div>
+      );
+    }
+
     return (
-      <div className="auth-shell">
+      <div className="auth-shell onboard-auth-shell">
+        <button
+          className="auth-back"
+          onClick={() => setShowAuth(false)}
+        >
+          ← Back to home
+        </button>
+
         <div className="auth-brand">
           <span className="logo">A</span>
           <div>
@@ -273,12 +550,13 @@ export default function App() {
           <h1>
             {authMode === "login"
               ? "Welcome back."
-              : "Create your account."}
+              : "Find your place in the network."}
           </h1>
 
           <p className="muted">
-            Connect agricultural supply with collection
-            and processing partners.
+            {authMode === "login"
+              ? "Log in to continue to your AgriGrid workspace."
+              : "Create an account and start connecting with the AgriGrid ecosystem."}
           </p>
 
           <form onSubmit={submitAuth}>
@@ -294,6 +572,7 @@ export default function App() {
                       name: e.target.value
                     })
                   }
+                  placeholder="Your full name"
                 />
               </label>
             )}
@@ -310,6 +589,7 @@ export default function App() {
                     email: e.target.value
                   })
                 }
+                placeholder="you@example.com"
               />
             </label>
 
@@ -326,12 +606,13 @@ export default function App() {
                     password: e.target.value
                   })
                 }
+                placeholder="At least 8 characters"
               />
             </label>
 
             {authMode === "register" && (
               <label>
-                Workspace role
+                I am joining as
                 <select
                   value={auth.role}
                   onChange={e =>
@@ -355,20 +636,19 @@ export default function App() {
               {busy
                 ? "Please wait…"
                 : authMode === "login"
-                  ? "Log in"
-                  : "Create account"}
+                  ? "Log in to AgriGrid →"
+                  : "Create my account →"}
             </button>
           </form>
 
           <button
             className="link"
-            onClick={() =>
+            onClick={() => {
               setAuthMode(
-                authMode === "login"
-                  ? "register"
-                  : "login"
-              )
-            }
+                authMode === "login" ? "register" : "login"
+              );
+              setNotice("");
+            }}
           >
             {authMode === "login"
               ? "New to AgriGrid? Create an account"
@@ -386,7 +666,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className={`app theme-${user.role.toLowerCase()}`}>
       <aside className="sidebar">
         <div className="brand">
           <span className="logo">A</span>
@@ -1190,21 +1470,21 @@ function LotTable({
 
         <tbody>
           {lots.map(x => (
-            <tr key={x.id}>
+            <tr key={x.id || x._id}>
               <td>
-                <b>{x.name}</b>
-                <small>{x.owner_name || ""}</small>
+                <b>{x.name || x.material}</b>
+                <small>{x.owner_name || x.farmerName || ""}</small>
               </td>
               <td>{x.quantity} t</td>
               <td>{x.location}</td>
               <td>
                 <span className="status">{x.status}</span>
               </td>
-              <td>{x.date}</td>
+              <td>{x.date || x.availabilityDate}</td>
               <td>
                 <button
                   className="text-btn"
-                  onClick={() => onTrace(x.id)}
+                  onClick={() => onTrace(x.id || x._id)}
                 >
                   Passport
                 </button>
@@ -1219,7 +1499,7 @@ function LotTable({
                     <button
                       className="text-btn"
                       onClick={() =>
-                        onStatus(x.id, actionStatus)
+                        onStatus(x.id || x._id, actionStatus)
                       }
                     >
                       {actionLabel}
@@ -1288,13 +1568,18 @@ function ProcessorFinder() {
           className="primary"
           onClick={async () => {
             try {
-              setMatches(
-                await api(
-                  `/api/processors?material=${encodeURIComponent(
-                    material
-                  )}&quantity=${quantity}`
-                )
+              const response = await api(
+                `/api/processors?material=${encodeURIComponent(
+                  material
+                )}&quantity=${quantity}`
               );
+
+              setMatches(
+                Array.isArray(response)
+                  ? response
+                  : response.matches || response.processors || []
+              );
+
               setError("");
             } catch (e) {
               setError(e.message);
@@ -1310,7 +1595,7 @@ function ProcessorFinder() {
       {matches.map(m => (
         <p key={m.facility_name}>
           <b>{m.facility_name}</b> · {m.location}
-          <small> — {m.reasons.join(" · ")}</small>
+          <small> — {(m.reasons || []).join(" · ")}</small>
         </p>
       ))}
 

@@ -1,0 +1,198 @@
+
+/* AGRIGRID ROLE THEMES */
+
+.app {
+  --page: #f5f5ef;
+  --surface: #fffefa;
+  --sidebar: #344f3d;
+  --sidebar-text: #f8f8ef;
+  --accent: #668568;
+  --accent-soft: #e5eddf;
+  --text: #35483a;
+  --muted: #7d887d;
+  --border: #dce3d8;
+  --button: #405b47;
+  --button-text: #ffffff;
+}
+
+/* FARMER - SAGE GREEN */
+.app.theme-farmer {
+  --page: #f3f5ed;
+  --surface: #fffefa;
+  --sidebar: #344f3d;
+  --sidebar-text: #f8f8ef;
+  --accent: #718d70;
+  --accent-soft: #e3ebdf;
+  --text: #354b39;
+  --muted: #7e897b;
+  --border: #dce4d7;
+  --button: #405b47;
+  --button-text: #ffffff;
+}
+
+/* AGGREGATOR - SOFT BLUE */
+.app.theme-aggregator {
+  --page: #eff5f8;
+  --surface: #fbfdff;
+  --sidebar: #344f62;
+  --sidebar-text: #f5fbff;
+  --accent: #7299b2;
+  --accent-soft: #dceaf2;
+  --text: #344d60;
+  --muted: #758b9b;
+  --border: #d5e2eb;
+  --button: #426b83;
+  --button-text: #ffffff;
+}
+
+/* TRANSPORTER - TERRACOTTA */
+.app.theme-transporter {
+  --page: #f8f0e9;
+  --surface: #fffaf5;
+  --sidebar: #754638;
+  --sidebar-text: #fff7ec;
+  --accent: #bd8060;
+  --accent-soft: #f1dfd1;
+  --text: #704737;
+  --muted: #957d6c;
+  --border: #ead9cb;
+  --button: #89553e;
+  --button-text: #ffffff;
+}
+
+/* PROCESSOR - LAVENDER */
+.app.theme-processor {
+  --page: #f3f0f8;
+  --surface: #fffaff;
+  --sidebar: #514765;
+  --sidebar-text: #faf7ff;
+  --accent: #9583b4;
+  --accent-soft: #e9e1f3;
+  --text: #4d435f;
+  --muted: #89809a;
+  --border: #e0d8eb;
+  --button: #68577f;
+  --button-text: #ffffff;
+}
+
+/* APPLY THE SELECTED ROLE COLOURS */
+
+.app {
+  background: var(--page);
+  color: var(--text);
+}
+
+.app .sidebar {
+  background: var(--sidebar);
+  color: var(--sidebar-text);
+  border-right: 1px solid var(--border);
+}
+
+.app .sidebar button,
+.app .sidebar .brand,
+.app .sidebar .side-label,
+.app .sidebar .side-user,
+.app .sidebar .side-user small {
+  color: var(--sidebar-text);
+}
+
+.app .logo,
+.app .avatar {
+  background: var(--accent);
+  color: white;
+}
+
+.app .main {
+  background: var(--page);
+  color: var(--text);
+}
+
+.app .top {
+  border-bottom: 1px solid var(--border);
+}
+
+.app .hero {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.app .hero h1,
+.app .hero h2 {
+  color: var(--text);
+}
+
+.app .hero i,
+.app .hero-mark {
+  color: var(--accent);
+}
+
+.app .stat,
+.app .card,
+.app .table-wrap,
+.app .value-result {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.app .stat {
+  border-top: 3px solid var(--accent);
+}
+
+.app .primary {
+  background: var(--button);
+  color: var(--button-text);
+  border: 1px solid var(--button);
+}
+
+.app .secondary {
+  background: var(--accent-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.app .active {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.app .pill,
+.app .status {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.app .eyebrow,
+.app .muted,
+.app .page-heading p {
+  color: var(--muted);
+}
+
+.app input,
+.app select,
+.app textarea {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.app table th {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.app table td {
+  border-bottom: 1px solid var(--border);
+}
+
+.app .notice {
+  background: var(--accent-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 700px) {
+  .app .sidebar {
+    width: 100%;
+  }
+}
