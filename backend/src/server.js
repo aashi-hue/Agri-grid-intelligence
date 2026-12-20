@@ -26,6 +26,37 @@ app.use('/api', rateLimit({
   limit: 300
 }));
 
+let dbConnection;
+
+async function connectDB() {
+  if (mongoose.connection.readyState === 1) return;
+
+  if (!dbConnection) {
+    dbConnection = mongoose.connect(process.env.MONGODB_URI);
+  }
+
+  try {
+    await dbConnection;
+  } catch (error) {
+    dbConnection = null;
+    throw error;
+  }
+}
+
+app.use(async (req, res, next) => {
+  try {
+    if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) {
+      throw new Error('Missing required environment variables');
+    }
+
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error('Database connection failed:', error.message);
+    res.status(500).json({ message: 'Backend database connection failed' });
+  }
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
@@ -46,26 +77,4 @@ app.use((err, req, res, next) => {
   });
 });
 
-const PORT = process.env.PORT || 5000;
-
-async function startServer() {
-  try {
-    if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) {
-      throw new Error('Missing MONGODB_URI or JWT_SECRET in backend/.env');
-    }
-
-    await mongoose.connect(process.env.MONGODB_URI);
-
-    console.log('MongoDB connected successfully');
-
-    app.listen(PORT, () => {
-      console.log(`AgriGrid API running on port ${PORT}`);
-    });
-
-  } catch (error) {
-    console.error('Server startup failed:', error.message);
-    process.exit(1);
-  }
-}
-
-startServer();
+export default app;
