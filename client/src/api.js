@@ -1,5 +1,6 @@
+
 const BASE =
-  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+  import.meta.env.VITE_API_URL || "https://agri-grid-intelligence-rv6c.vercel.app";
 
 export function getToken() {
   return localStorage.getItem("agrigrid_token");
@@ -7,10 +8,7 @@ export function getToken() {
 
 export function setSession(data) {
   localStorage.setItem("agrigrid_token", data.token);
-  localStorage.setItem(
-    "agrigrid_user",
-    JSON.stringify(data.user)
-  );
+  localStorage.setItem("agrigrid_user", JSON.stringify(data.user));
 }
 
 export function clearSession() {
@@ -34,19 +32,42 @@ export async function api(path, options = {}) {
     ...(options.headers || {})
   };
 
-  if (getToken()) {
-    headers.Authorization = `Bearer ${getToken()}`;
+  const token = getToken();
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${BASE}${path}`, {
-    ...options,
-    headers
-  });
+  let response;
 
-  const data = await response.json().catch(() => ({}));
+  try {
+    response = await fetch(`${BASE}${path}`, {
+      ...options,
+      headers
+    });
+  } catch (error) {
+    throw new Error(
+      `Cannot connect to backend at ${BASE}. Check that the server is running.`
+    );
+  }
+
+  const raw = await response.text();
+
+  let data = {};
+
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch {
+    data = { message: raw };
+  }
 
   if (!response.ok) {
-    throw new Error(data.detail || "Something went wrong.");
+    throw new Error(
+      data.message ||
+      data.error ||
+      data.detail ||
+      `Server error ${response.status}: ${response.statusText}`
+    );
   }
 
   return data;
