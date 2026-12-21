@@ -1,6 +1,7 @@
 
-const BASE =
-  import.meta.env.VITE_API_URL || "https://agri-grid-intelligence-rv6c.vercel.app";
+const BASE = import.meta.env.PROD
+  ? ""
+  : (import.meta.env.VITE_API_URL || "http://127.0.0.1:5001");
 
 export function getToken() {
   return localStorage.getItem("agrigrid_token");

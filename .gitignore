@@ -1,0 +1,15 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.env
+**/.env
+.env.*
+**/.env.*
+!.env.example
+venv/
+.venv/
+**/venv/
+**/.venv/
+.vercel/
+.DS_Store
