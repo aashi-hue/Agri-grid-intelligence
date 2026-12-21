@@ -36,7 +36,7 @@ function TransporterDashboard({ onLogout }) {
   };
 
   return (
-    <div className="farmer-dashboard transporter-dashboard">
+    <div className="farmer-dashboard transporter-dashboard transporter-page">
       <aside className="farmer-sidebar">
         <a href="#" className="farmer-logo">
           <span>A</span> agrigrid
@@ -246,4 +246,4 @@ function TransporterDashboard({ onLogout }) {
   );
 }
 
-export default TransporterDashboard;
+export default TransportDashboard;

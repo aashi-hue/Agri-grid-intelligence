@@ -1,0 +1,16 @@
+/* AGGREGATOR COLOUR THEME */
+.aggregator-dashboard {
+  background: #f3f7fb !important;
+}
+
+.aggregator-dashboard .farmer-sidebar {
+  background: #263f59 !important;
+}
+
+.aggregator-dashboard .farmer-welcome {
+  background: #dce8f5 !important;
+}
+
+.aggregator-dashboard .farmer-main {
+  background: #f3f7fb !important;
+}

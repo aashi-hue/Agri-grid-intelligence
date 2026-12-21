@@ -48,7 +48,7 @@ function ProcessorDashboard({ onLogout }) {
   };
 
   return (
-    <div className="processor-dashboard">
+    <div className="processor-dashboard processor-page">
       <aside className="processor-sidebar">
         <a href="#processor-overview" className="processor-logo">
           <span>A</span> agrigrid

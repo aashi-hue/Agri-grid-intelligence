@@ -67,7 +67,7 @@ function FarmerDashboard({ onLogout }) {
   };
 
   return (
-    <div className="farmer-dashboard">
+    <div className="farmer-dashboard farmer-page">
       <aside className="farmer-sidebar">
         <a href="#" className="farmer-logo">
           <span>A</span> agrigrid
