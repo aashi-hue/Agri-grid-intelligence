@@ -1,0 +1,1092 @@
+/* ==========================================================================
+   AgriGrid shared UI layer
+   Loaded last (see main.jsx), so it refines App.css and DashboardThemes.css.
+   Role colours still come from DashboardThemes.css (.theme-farmer etc.);
+   this file only uses those variables, so every role stays consistent.
+   Class names are unchanged, so no logic or API code depends on this file.
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+.app,
+.auth-shell {
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 1px 2px rgb(30 45 35 / 6%);
+  --shadow-md: 0 10px 28px -14px rgb(30 45 35 / 28%);
+  --sidebar-w: 260px;
+  --bar-h: 64px;
+  --ease: 160ms ease;
+}
+
+.app {
+  --gutter: clamp(18px, 3.4vw, 44px);
+  --accent-strong: color-mix(in srgb, var(--accent) 62%, #000);
+}
+
+/* ---------- Base ---------- */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:is(button, input, select, textarea, a):focus-visible {
+  outline: 3px solid var(--accent, #668568);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.app {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Sidebar ---------- */
+.app .sidebar {
+  width: var(--sidebar-w);
+  padding: 24px 16px 18px;
+  overflow-y: auto;
+  border-right: 0;
+  box-shadow: 1px 0 0 rgb(0 0 0 / 8%);
+}
+
+.app .sidebar .brand {
+  padding: 0 8px;
+  gap: 12px;
+}
+
+.app .sidebar .brand b {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+.app .sidebar .brand small {
+  margin-top: 3px;
+  font-size: 9px;
+  letter-spacing: 3px;
+  opacity: 0.75;
+}
+
+.app .logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-family: "Playfair Display", Georgia, serif;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
+}
+
+.app .side-label {
+  margin: 34px 10px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.app .sidebar nav {
+  gap: 4px;
+}
+
+.app .sidebar nav button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: background var(--ease);
+}
+
+.app .sidebar nav button:hover {
+  background: color-mix(in srgb, var(--sidebar-text) 10%, transparent);
+}
+
+.app .sidebar nav button.active {
+  background: color-mix(in srgb, var(--sidebar-text) 17%, transparent);
+  color: var(--sidebar-text);
+  font-weight: 700;
+}
+
+.app .sidebar nav button.active::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--sidebar-text);
+}
+
+.nav-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sidebar-text) 10%, transparent);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.app .sidebar nav button.active .nav-icon {
+  background: color-mix(in srgb, var(--sidebar-text) 22%, transparent);
+}
+
+.app .side-user {
+  margin-top: auto;
+  padding: 16px 6px 14px;
+  border-top: 1px solid color-mix(in srgb, var(--sidebar-text) 18%, transparent);
+}
+
+.app .side-user b {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.app .side-user small {
+  margin-top: 2px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.app .avatar {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  font-weight: 700;
+}
+
+.app .logout {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--sidebar-text) 30%, transparent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--sidebar-text);
+  font-weight: 600;
+  transition: background var(--ease);
+}
+
+.app .logout:hover {
+  background: color-mix(in srgb, var(--sidebar-text) 12%, transparent);
+}
+
+.menu-toggle {
+  display: none;
+}
+
+/* ---------- Main area ---------- */
+.app .main {
+  min-width: 0;
+  margin-left: var(--sidebar-w);
+  max-width: none;
+  padding: 0 max(var(--gutter), calc((100% - 1240px) / 2)) 64px;
+}
+
+.app .top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  margin: 0 calc(-1 * var(--gutter)) 28px;
+  padding: 18px var(--gutter);
+  background: color-mix(in srgb, var(--page) 90%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.app .top p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.app .eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+
+.app .pill {
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+}
+
+/* ---------- Headings ---------- */
+.app .page-heading {
+  margin: 0 0 24px;
+}
+
+/* A second heading further down a page gets breathing room */
+.app .main > :not(.top, .notice) + .page-heading {
+  margin-top: 44px;
+}
+
+.app .page-heading h1 {
+  margin: 8px 0 6px;
+  font-size: clamp(26px, 3.2vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+}
+
+.app .page-heading p {
+  max-width: 65ch;
+  margin: 0;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.app .section-head {
+  margin: 34px 0 14px;
+  gap: 12px;
+}
+
+.app .section-head h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 24px);
+}
+
+/* ---------- Hero ---------- */
+.app .hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px);
+  background:
+    radial-gradient(
+      circle at 88% 20%,
+      color-mix(in srgb, var(--accent) 22%, transparent),
+      transparent 55%
+    ),
+    var(--accent-soft);
+}
+
+.app .hero h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.4px;
+}
+
+.app .hero p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.app .hero-mark {
+  flex: none;
+  font-size: clamp(48px, 8vw, 72px);
+  line-height: 1;
+  opacity: 0.7;
+}
+
+/* ---------- Stat cards ---------- */
+.app .stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 8px;
+}
+
+.app .stat {
+  padding: 20px 22px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.app .stat span {
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  color: var(--muted);
+}
+
+.app .stat strong {
+  margin: 10px 0 4px;
+  font-size: clamp(26px, 3vw, 32px);
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.app .stat small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Cards, buttons ---------- */
+.app .card,
+.app .stat,
+.app .table-wrap {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.app .card {
+  padding: clamp(18px, 2.6vw, 28px);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.app .card h2,
+.app .card h3 {
+  margin-top: 0;
+}
+
+.app :is(.primary, .secondary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 700;
+  transition:
+    background var(--ease),
+    transform var(--ease),
+    box-shadow var(--ease);
+}
+
+.app .primary {
+  box-shadow: 0 6px 14px -8px var(--button);
+}
+
+.app .primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--button) 85%, #000);
+  transform: translateY(-1px);
+}
+
+.app .secondary:hover {
+  background: color-mix(in srgb, var(--accent-soft) 80%, var(--accent));
+}
+
+.app .text-btn,
+.app .link {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  transition: background var(--ease);
+}
+
+.app .text-btn:hover,
+.app .link:hover {
+  background: var(--accent-soft);
+}
+
+/* ---------- Status badges (same colours in every role) ---------- */
+.app .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.app .status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.app .status-available {
+  background: #e3f1de;
+  color: #2c6a37;
+}
+
+.app .status-collection-requested {
+  background: #fdf0d3;
+  color: #85560f;
+}
+
+.app .status-collected {
+  background: #dcebf8;
+  color: #255d8c;
+}
+
+.app .status-received {
+  background: #ece2f7;
+  color: #58397f;
+}
+
+/* ---------- Notices ---------- */
+.app .notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+  background: #fdeee6;
+  border: 1px solid #f3cdb8;
+  color: #8a3a14;
+}
+
+.app .notice::before {
+  content: "!";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: currentColor;
+  -webkit-text-fill-color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.app .notice.success {
+  background: #e3f2e1;
+  border-color: #bcdcb8;
+  color: #24592b;
+}
+
+.app .notice.success::before {
+  content: "\2713";
+}
+
+.alert {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.5;
+  background: #fdeee6;
+  border: 1px solid #f3cdb8;
+  color: #8a3a14;
+}
+
+/* ---------- Tables ---------- */
+.app .table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.app .table-wrap table {
+  font-size: 14px;
+}
+
+.app .table-wrap th {
+  padding: 13px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent-strong);
+}
+
+.app .table-wrap td {
+  padding: 14px 18px;
+  vertical-align: middle;
+}
+
+.app .table-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.app .table-wrap tbody tr {
+  transition: background var(--ease);
+}
+
+.app .table-wrap tbody tr:hover {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+
+.app .table-wrap td small {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.app .table-wrap td[data-label="Actions"] {
+  white-space: nowrap;
+}
+
+.app .table-wrap .text-btn {
+  margin-right: 4px;
+}
+
+.app .empty {
+  padding: 32px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.app .table-wrap .empty {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+
+/* ---------- Forms ---------- */
+.app .form-grid {
+  gap: 20px 22px;
+}
+
+.app .form-grid label {
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.app :is(input:not([type="checkbox"]), select, textarea) {
+  min-height: 46px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent-soft) 28%, var(--surface));
+  font-size: 15px;
+  transition:
+    border-color var(--ease),
+    box-shadow var(--ease);
+}
+
+.app :is(input:not([type="checkbox"]), select, textarea):hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.app :is(input:not([type="checkbox"]), select, textarea):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  outline: none;
+}
+
+.app textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.app .form-grid > .primary {
+  align-self: end;
+  justify-self: start;
+}
+
+.app .form-grid > .primary.span2 {
+  justify-self: stretch;
+}
+
+.app .checks {
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.app .checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--ease),
+    border-color var(--ease);
+}
+
+.app .checks label:hover {
+  border-color: var(--accent);
+}
+
+.app .checks label:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.app .checks input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--button);
+}
+
+/* ---------- Matching, traceability, map, value ---------- */
+.app .stack {
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.app .suggestion h3,
+.app .rowcard b {
+  font-size: 17px;
+}
+
+.app .suggestion h3 {
+  margin: 8px 0 6px;
+}
+
+.app .suggestion p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.app .suggestion small {
+  color: var(--muted);
+}
+
+.app .rowcard p {
+  margin: 4px 0 0;
+}
+
+.app .map-wrap {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  background: var(--surface);
+}
+
+.app .map-wrap .leaflet-container {
+  height: clamp(340px, 62vh, 560px);
+  border-radius: calc(var(--radius) - 4px);
+}
+
+.app .timeline {
+  margin: 28px 0 8px 6px;
+  border-left: 2px solid var(--border);
+}
+
+.app .event:before {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.app .event b {
+  font-size: 15px;
+}
+
+.app .event p {
+  margin: 3px 0;
+}
+
+.app .value-result {
+  padding: 26px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.app .value-result strong {
+  font-size: clamp(30px, 5vw, 40px);
+  color: var(--accent-strong);
+}
+
+/* ---------- Sign-in / register ---------- */
+.auth-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-height: 100vh;
+  padding: 88px 20px 36px;
+}
+
+.auth-shell .auth-back {
+  position: absolute;
+  top: 22px;
+  left: max(20px, 5vw);
+  min-height: 44px;
+  padding: 0 4px;
+}
+
+.auth-shell .auth-brand {
+  position: static;
+  gap: 12px;
+}
+
+.auth-shell .auth-brand .logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 24px;
+}
+
+.auth-shell .auth-card {
+  width: min(460px, 100%);
+  padding: clamp(24px, 5vw, 40px);
+}
+
+.auth-shell .auth-card h1 {
+  margin: 10px 0;
+  font-size: clamp(27px, 6vw, 34px);
+  line-height: 1.15;
+}
+
+.auth-shell .auth-card .muted {
+  margin: 0;
+  font-size: 14px;
+}
+
+.auth-shell .auth-card label {
+  font-size: 13px;
+}
+
+.auth-shell .auth-card :is(input, select) {
+  min-height: 46px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.auth-shell .auth-card .primary {
+  min-height: 48px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.auth-shell .auth-card .link {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  text-align: center;
+  font-size: 14px;
+  color: #315c40;
+}
+
+.auth-shell .auth-foot {
+  position: static;
+  margin: 0;
+  text-align: center;
+}
+
+/* ---------- Public landing page ---------- */
+.onboarding :is(button, a):focus-visible {
+  outline-color: #234b35;
+}
+
+.onboarding .onboard-hero-actions button {
+  min-height: 48px;
+}
+
+.onboarding :is(.onboard-login, .onboard-nav-cta) {
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .onboarding .onboard-nav-cta {
+    padding: 11px 14px;
+    font-size: 14px;
+  }
+
+  .onboarding .onboard-nav-cta span {
+    margin-left: 6px;
+  }
+}
+
+@media (max-width: 440px) {
+  .onboarding .onboard-brand small {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+/* Laptop / small desktop */
+@media (max-width: 1180px) {
+  .app .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tablet: sidebar becomes a top bar with a drop-down menu */
+@media (max-width: 980px) {
+  .app .sidebar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    width: 100%;
+    max-height: 100dvh;
+    padding: 0;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 12%);
+  }
+
+  .app .sidebar .brand {
+    height: var(--bar-h);
+    padding: 0 16px;
+    flex: none;
+  }
+
+  .app .menu-toggle {
+    display: block;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid color-mix(in srgb, var(--sidebar-text) 40%, transparent);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .app .sidebar > :not(.brand) {
+    display: none;
+  }
+
+  .app .sidebar.open > :not(.brand) {
+    display: flex;
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .app .sidebar.open > .side-label {
+    display: block;
+    margin-top: 14px;
+  }
+
+  .app .sidebar.open > nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0;
+  }
+
+  .app .sidebar nav button.active::before {
+    display: none;
+  }
+
+  .app .sidebar.open > .side-user {
+    margin-top: 14px;
+  }
+
+  .app .sidebar.open > .logout {
+    margin-bottom: 18px;
+  }
+
+  .app .main {
+    margin-left: 0;
+    padding-top: var(--bar-h);
+  }
+
+  .app .top {
+    top: var(--bar-h);
+    margin-top: 0;
+  }
+}
+
+/* Tablet table spacing */
+@media (max-width: 980px) and (min-width: 761px) {
+  .app .table-wrap :is(th, td) {
+    padding-inline: 12px;
+  }
+
+  .app .table-wrap td[data-label="Available"],
+  .app .table-wrap td[data-label="Quantity"] {
+    white-space: nowrap;
+  }
+}
+
+/* Narrow tablets and phones: tables turn into stacked cards */
+@media (max-width: 760px) {
+  .app .table-wrap {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .app .table-wrap :is(table, tbody, tr, td) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .app .table-wrap thead {
+    display: none;
+  }
+
+  .app .table-wrap tr {
+    margin-bottom: 12px;
+    padding: 4px 0 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .app .table-wrap td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 9px 16px;
+    border: 0;
+    text-align: right;
+  }
+
+  .app .table-wrap td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .app .table-wrap td[data-label="Material"] {
+    display: block;
+    padding-top: 14px;
+    padding-bottom: 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .app .table-wrap td[data-label="Material"]::before {
+    display: none;
+  }
+
+  .app .table-wrap td[data-label="Material"] b {
+    font-size: 16px;
+  }
+
+  .app .table-wrap td[data-label="Actions"] {
+    justify-content: flex-start;
+    padding-top: 6px;
+  }
+
+  .app .table-wrap td[data-label="Actions"]::before {
+    display: none;
+  }
+
+  .app .table-wrap td[data-label="Actions"] .text-btn {
+    margin: 0 8px 0 0;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: var(--accent-soft);
+  }
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  .app {
+    --gutter: 16px;
+  }
+
+  .app .sidebar.open > nav {
+    grid-template-columns: 1fr;
+  }
+
+  .app .top {
+    padding-block: 12px;
+    margin-bottom: 20px;
+  }
+
+  .app .top p {
+    display: none;
+  }
+
+  .app .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .app .stat {
+    padding: 16px;
+  }
+
+  .app .stat small {
+    font-size: 12px;
+  }
+
+  .app .hero {
+    align-items: flex-start;
+  }
+
+  .app .hero-mark {
+    display: none;
+  }
+
+  .app .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app .form-grid > .primary,
+  .app .suggestion .primary,
+  .app .rowcard .secondary {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .app .section-head {
+    margin-top: 28px;
+  }
+
+  .app .suggestion,
+  .app .rowcard {
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .app .map-wrap .leaflet-container {
+    height: 56vh;
+  }
+
+  .auth-shell {
+    justify-content: flex-start;
+    padding-top: 76px;
+  }
+
+  .auth-shell .auth-back {
+    left: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .app .stats {
+    grid-template-columns: 1fr;
+  }
+}

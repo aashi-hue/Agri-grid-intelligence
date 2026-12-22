@@ -36,6 +36,7 @@ export default function App() {
   const [suggestions, setSuggestions] = useState([]);
   const [batches, setBatches] = useState([]);
   const [notice, setNotice] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const [showAuth, setShowAuth] = useState(false);
@@ -667,13 +668,21 @@ export default function App() {
 
   return (
     <div className={`app theme-${user.role.toLowerCase()}`}>
-      <aside className="sidebar">
+      <aside className={`sidebar${menuOpen ? " open" : ""}`}>
         <div className="brand">
           <span className="logo">A</span>
           <div>
             <b>agrigrid</b>
             <small>INTELLIGENCE</small>
           </div>
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? "Close" : "Menu"}
+          </button>
         </div>
 
         <div className="side-label">
@@ -685,22 +694,27 @@ export default function App() {
             <button
               key={n}
               className={tab === n ? "active" : ""}
+              aria-current={tab === n ? "page" : undefined}
               onClick={() => {
                 setTab(n);
                 setTrace(null);
+                setMenuOpen(false);
               }}
             >
-              {({
-                Overview: "▦",
-                "Add residue": "+",
-                "Supply map": "⌖",
-                Matching: "◇",
-                "Pickup jobs": "↗",
-                "Processor profile": "⚙",
-                Shipments: "▤",
-                Traceability: "◎",
-                "Net value": "₹"
-              })[n]}　{n}
+              <span className="nav-icon" aria-hidden="true">
+                {({
+                  Overview: "▦",
+                  "Add residue": "+",
+                  "Supply map": "⌖",
+                  Matching: "◇",
+                  "Pickup jobs": "↗",
+                  "Processor profile": "⚙",
+                  Shipments: "▤",
+                  Traceability: "◎",
+                  "Net value": "₹"
+                })[n]}
+              </span>
+              <span className="nav-label">{n}</span>
             </button>
           ))}
         </nav>
@@ -733,10 +747,12 @@ export default function App() {
 
         {notice && (
           <div
-            className="notice"
+            className={`notice${/^(Residue listing saved|Status updated|Processor profile saved)/.test(notice) ? " success" : ""}`}
+            role="status"
+            title="Click to dismiss"
             onClick={() => setNotice("")}
           >
-            {notice}　×
+            {notice}{"\u2003"}×
           </div>
         )}
 
@@ -915,6 +931,7 @@ export default function App() {
                   type="number"
                   min="0"
                   max="100"
+                  step="any"
                   value={lot.moisture}
                   onChange={e =>
                     setLot({
@@ -960,10 +977,7 @@ export default function App() {
                 center={[20.5, 78.9]}
                 zoom={5}
                 scrollWheelZoom
-                style={{
-                  height: "520px",
-                  width: "100%"
-                }}
+                style={{ width: "100%" }}
               >
                 <TileLayer
                   attribution="&copy; OpenStreetMap contributors"
@@ -1173,6 +1187,7 @@ export default function App() {
                 <input
                   type="number"
                   min="0"
+                  step="any"
                   value={profile.min_quantity}
                   onChange={e =>
                     setProfile({
@@ -1188,6 +1203,7 @@ export default function App() {
                 <input
                   type="number"
                   min=".1"
+                  step="any"
                   value={profile.max_quantity}
                   onChange={e =>
                     setProfile({
@@ -1471,17 +1487,23 @@ function LotTable({
         <tbody>
           {lots.map(x => (
             <tr key={x.id || x._id}>
-              <td>
+              <td data-label="Material">
                 <b>{x.name || x.material}</b>
                 <small>{x.owner_name || x.farmerName || ""}</small>
               </td>
-              <td>{x.quantity} t</td>
-              <td>{x.location}</td>
-              <td>
-                <span className="status">{x.status}</span>
+              <td data-label="Quantity">{x.quantity} t</td>
+              <td data-label="Location">{x.location}</td>
+              <td data-label="Status">
+                <span
+                  className={`status status-${String(x.status || "")
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")}`}
+                >
+                  {x.status}
+                </span>
               </td>
-              <td>{x.date || x.availabilityDate}</td>
-              <td>
+              <td data-label="Available">{x.date || x.availabilityDate}</td>
+              <td data-label="Actions">
                 <button
                   className="text-btn"
                   onClick={() => onTrace(x.id || x._id)}

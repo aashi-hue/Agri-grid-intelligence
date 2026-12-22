@@ -46,7 +46,7 @@ export async function api(path, options = {}) {
       ...options,
       headers
     });
-  } catch (error) {
+  } catch {
     throw new Error(
       `Cannot connect to backend at ${BASE}. Check that the server is running.`
     );
@@ -54,7 +54,7 @@ export async function api(path, options = {}) {
 
   const raw = await response.text();
 
-  let data = {};
+  let data;
 
   try {
     data = raw ? JSON.parse(raw) : {};
