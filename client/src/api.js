@@ -48,19 +48,19 @@ export async function api(path, options = {}) {
     });
   } catch (error) {
     throw new Error(
-      `Cannot connect to backend at ${BASE}. Check that the server is running.`
+      `Cannot connect to backend at ${BASE || "this website"}. Check your connection and try again.`,
+      { cause: error }
     );
   }
 
   const raw = await response.text();
-
-  let data = {};
-
-  try {
-    data = raw ? JSON.parse(raw) : {};
-  } catch {
-    data = { message: raw };
-  }
+  const data = (() => {
+    try {
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return { message: raw };
+    }
+  })();
 
   if (!response.ok) {
     throw new Error(
