@@ -3,7 +3,7 @@ import { useState } from "react";
 import "./FarmerDashboard.css";
 import { getListings, saveListings } from "./listingsStorage";
 
-function TransporterDashboard({ onLogout }) {
+function TransportDashboard({ onLogout }) {
   const [listings, setListings] = useState(() => getListings());
 
   const [activeTab, setActiveTab] = useState("pending");

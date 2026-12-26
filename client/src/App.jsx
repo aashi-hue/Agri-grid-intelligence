@@ -1,6 +1,8 @@
 
 import "./DashboardThemes.css";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import AdminDashboard from "./AdminDashboard";
+import { trackEvent, trackPageView } from "./analytics";
 import {
   MapContainer,
   TileLayer,
@@ -34,11 +36,11 @@ export default function App() {
   const [lots, setLots] = useState([]);
   const [supply, setSupply] = useState([]);
   const [suggestions, setSuggestions] = useState([]);
-  const [batches, setBatches] = useState([]);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const [showAuth, setShowAuth] = useState(false);
+  const [otp, setOtp] = useState("");
 
   const [auth, setAuth] = useState({
     name: "",
@@ -80,7 +82,7 @@ export default function App() {
 
   const [trace, setTrace] = useState(null);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -109,38 +111,31 @@ export default function App() {
       setSupply([]);
     }
 
-    try {
-      const batchesResponse = await api("/api/batches");
-
-      const batchesData = Array.isArray(batchesResponse)
-        ? batchesResponse
-        : batchesResponse.batches || [];
-
-      setBatches(batchesData);
-    } catch (error) {
-      console.warn("Batches unavailable:", error.message);
-      setBatches([]);
-    }
-
     if (["Aggregator", "Processor"].includes(user.role)) {
       try {
         const matchingResponse = await api("/api/matching/suggestions");
-
         const matchingData = Array.isArray(matchingResponse)
           ? matchingResponse
           : matchingResponse.suggestions || [];
-
         setSuggestions(matchingData);
       } catch (error) {
         console.warn("Matching unavailable:", error.message);
         setSuggestions([]);
       }
+    } else {
+      setSuggestions([]);
     }
-  }
+  }, [user]);
 
   useEffect(() => {
+    // Initial fetch synchronizes this component with backend data.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     refresh();
-  }, [user?.id]);
+  }, [refresh]);
+
+  useEffect(() => {
+    trackPageView(user ? `/workspace/${tab.toLowerCase().replaceAll(" ", "-")}` : "/");
+  }, [user, tab]);
 
   async function submitAuth(e) {
     e.preventDefault();
@@ -148,19 +143,61 @@ export default function App() {
     setNotice("");
 
     try {
-      const endpoint =
-        authMode === "login"
-          ? "/api/auth/login"
-          : "/api/auth/register";
+      if (authMode === "verify") {
+        const data = await api("/api/auth/verify-email", {
+          method: "POST",
+          body: JSON.stringify({ email: auth.email, code: otp })
+        });
+        setSession(data);
+        setUser(data.user);
+        setTab("Overview");
+        trackEvent("sign_up", { method: "email", user_role: data.user.role });
+      } else if (authMode === "forgot") {
+        const data = await api("/api/auth/forgot-password", {
+          method: "POST",
+          body: JSON.stringify({ email: auth.email })
+        });
+        setAuthMode("reset");
+        setNotice(data.message || "Check your email for a password reset code.");
+      } else if (authMode === "reset") {
+        const data = await api("/api/auth/reset-password", {
+          method: "POST",
+          body: JSON.stringify({ email: auth.email, code: otp, password: auth.password })
+        });
+        setAuthMode("login");
+        setOtp("");
+        setAuth(current => ({ ...current, password: "" }));
+        setNotice(data.message || "Password reset. You can now log in.");
+      } else {
+        const endpoint = authMode === "login" ? "/api/auth/login" : "/api/auth/register";
+        const data = await api(endpoint, { method: "POST", body: JSON.stringify(auth) });
+        if (authMode === "register" && data.requiresEmailVerification) {
+          setAuthMode("verify");
+          setOtp("");
+          setNotice("We sent a 6-digit verification code to your email. Enter it below to activate your account.");
+        } else {
+          setSession(data);
+          setUser(data.user);
+          setTab("Overview");
+          if (authMode === "login") trackEvent("login", { method: "email", user_role: data.user.role });
+        }
+      }
+    } catch (e) {
+      setNotice(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
-      const data = await api(endpoint, {
+  async function resendVerification() {
+    setBusy(true);
+    setNotice("");
+    try {
+      const data = await api("/api/auth/resend-verification", {
         method: "POST",
-        body: JSON.stringify(auth)
+        body: JSON.stringify({ email: auth.email })
       });
-
-      setSession(data);
-      setUser(data.user);
-      setTab("Overview");
+      setNotice(data.message || "A new code has been sent.");
     } catch (e) {
       setNotice(e.message);
     } finally {
@@ -190,6 +227,7 @@ export default function App() {
             : null
         })
       });
+      trackEvent("listing_created", { material: lot.name, quantity_unit: "tonnes" });
 
       setLot({
         name: "Paddy Straw",
@@ -213,12 +251,15 @@ export default function App() {
 
   async function changeStatus(id, status) {
     try {
-      await api(`/api/listings/${id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status })
-      });
-
+      const endpoint = status === "Collected"
+        ? `/api/collections/${id}/collect`
+        : status === "Received"
+          ? `/api/collections/${id}/receive`
+          : null;
+      if (!endpoint) throw new Error("This status change is not available for your role.");
+      await api(endpoint, { method: "PATCH", body: JSON.stringify({}) });
       setNotice(`Status updated: ${status}`);
+      trackEvent(status === "Collected" ? "collection_collected" : "collection_received", { listing_id: id });
       await refresh();
     } catch (e) {
       setNotice(e.message);
@@ -229,8 +270,8 @@ export default function App() {
     e.preventDefault();
 
     try {
-      await api("/api/processors/profile", {
-        method: "POST",
+      await api("/api/profile", {
+        method: "PATCH",
         body: JSON.stringify({
           ...profile,
           lat: Number(profile.lat),
@@ -272,7 +313,7 @@ export default function App() {
   ).length;
 
   const pending = lots.filter(
-    x => x.status === "Collection requested"
+    x => x.status === "Requested"
   ).length;
 
   const collected = lots.filter(
@@ -514,6 +555,7 @@ export default function App() {
                 Create your account <span>↗</span>
               </button>
             </section>
+            <FeedbackForm />
           </main>
 
           <footer className="onboard-footer">
@@ -548,112 +590,89 @@ export default function App() {
           </p>
 
           <h1>
-            {authMode === "login"
-              ? "Welcome back."
-              : "Find your place in the network."}
+            {authMode === "login" ? "Welcome back." :
+              authMode === "register" ? "Find your place in the network." :
+                authMode === "verify" ? "Verify your email." :
+                  authMode === "forgot" ? "Reset your password." : "Choose a new password."}
           </h1>
 
           <p className="muted">
-            {authMode === "login"
-              ? "Log in to continue to your AgriGrid workspace."
-              : "Create an account and start connecting with the AgriGrid ecosystem."}
+            {authMode === "login" ? "Log in to continue to your AgriGrid workspace." :
+              authMode === "register" ? "Create an account and start connecting with the AgriGrid ecosystem." :
+                authMode === "verify" ? `Enter the 6-digit code sent to ${auth.email}.` :
+                  authMode === "forgot" ? "Enter the email address linked to your AgriGrid account." :
+                    "Enter the 6-digit code from your email and choose a new password."}
           </p>
 
           <form onSubmit={submitAuth}>
             {authMode === "register" && (
               <label>
                 Full name
-                <input
-                  required
-                  value={auth.name}
-                  onChange={e =>
-                    setAuth({
-                      ...auth,
-                      name: e.target.value
-                    })
-                  }
-                  placeholder="Your full name"
-                />
+                <input required maxLength="80" value={auth.name}
+                  onChange={e => setAuth({ ...auth, name: e.target.value })}
+                  placeholder="Your full name" />
               </label>
             )}
 
-            <label>
-              Email
-              <input
-                type="email"
-                required
-                value={auth.email}
-                onChange={e =>
-                  setAuth({
-                    ...auth,
-                    email: e.target.value
-                  })
-                }
-                placeholder="you@example.com"
-              />
-            </label>
+            {(authMode === "login" || authMode === "register" || authMode === "forgot") && (
+              <label>
+                Email
+                <input type="email" required maxLength="254" value={auth.email}
+                  onChange={e => setAuth({ ...auth, email: e.target.value })}
+                  placeholder="you@example.com" />
+              </label>
+            )}
 
-            <label>
-              Password
-              <input
-                type="password"
-                minLength="8"
-                required
-                value={auth.password}
-                onChange={e =>
-                  setAuth({
-                    ...auth,
-                    password: e.target.value
-                  })
-                }
-                placeholder="At least 8 characters"
-              />
-            </label>
+            {(authMode === "verify" || authMode === "reset") && (
+              <label>
+                Email
+                <input type="email" value={auth.email} readOnly />
+              </label>
+            )}
+
+            {(authMode === "login" || authMode === "register" || authMode === "reset") && (
+              <label>
+                {authMode === "reset" ? "New password" : "Password"}
+                <input type="password" minLength="8" required value={auth.password}
+                  onChange={e => setAuth({ ...auth, password: e.target.value })}
+                  placeholder="At least 8 characters" autoComplete={authMode === "login" ? "current-password" : "new-password"} />
+              </label>
+            )}
+
+            {(authMode === "verify" || authMode === "reset") && (
+              <label>
+                6-digit verification code
+                <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength="6" minLength="6" required value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" />
+              </label>
+            )}
 
             {authMode === "register" && (
               <label>
                 I am joining as
-                <select
-                  value={auth.role}
-                  onChange={e =>
-                    setAuth({
-                      ...auth,
-                      role: e.target.value
-                    })
-                  }
-                >
-                  {roles.map(r => (
-                    <option key={r}>{r}</option>
-                  ))}
+                <select value={auth.role} onChange={e => setAuth({ ...auth, role: e.target.value })}>
+                  {roles.map(r => <option key={r}>{r}</option>)}
                 </select>
               </label>
             )}
 
-            <button
-              className="primary wide"
-              disabled={busy}
-            >
-              {busy
-                ? "Please wait…"
-                : authMode === "login"
-                  ? "Log in to AgriGrid →"
-                  : "Create my account →"}
+            <button className="primary wide" disabled={busy}>
+              {busy ? "Please wait…" :
+                authMode === "login" ? "Log in to AgriGrid →" :
+                  authMode === "register" ? "Create my account →" :
+                    authMode === "verify" ? "Verify email →" :
+                      authMode === "forgot" ? "Send reset code →" : "Reset password →"}
             </button>
           </form>
 
-          <button
-            className="link"
-            onClick={() => {
-              setAuthMode(
-                authMode === "login" ? "register" : "login"
-              );
-              setNotice("");
-            }}
-          >
-            {authMode === "login"
-              ? "New to AgriGrid? Create an account"
-              : "Already registered? Log in"}
-          </button>
+          {authMode === "login" && <button className="link" type="button" onClick={() => { setAuthMode("forgot"); setNotice(""); }}>Forgot password?</button>}
+          {authMode === "verify" && <button className="link" type="button" disabled={busy} onClick={resendVerification}>Resend verification code</button>}
+          {authMode === "login" || authMode === "register" ? (
+            <button className="link" type="button" onClick={() => { setAuthMode(authMode === "login" ? "register" : "login"); setNotice(""); }}>
+              {authMode === "login" ? "New to AgriGrid? Create an account" : "Already registered? Log in"}
+            </button>
+          ) : (
+            <button className="link" type="button" onClick={() => { setAuthMode("login"); setOtp(""); setNotice(""); }}>Back to login</button>
+          )}
 
           {notice && <p className="alert">{notice}</p>}
         </div>
@@ -663,6 +682,10 @@ export default function App() {
         </p>
       </div>
     );
+  }
+
+  if (user?.role === "Admin") {
+    return <AdminDashboard user={user} onLogout={logout} />;
   }
 
   return (
@@ -700,7 +723,7 @@ export default function App() {
                 Shipments: "▤",
                 Traceability: "◎",
                 "Net value": "₹"
-              })[n]}　{n}
+              })[n]} {n}
             </button>
           ))}
         </nav>
@@ -736,7 +759,7 @@ export default function App() {
             className="notice"
             onClick={() => setNotice("")}
           >
-            {notice}　×
+            {notice} ×
           </div>
         )}
 
@@ -951,8 +974,8 @@ export default function App() {
         {tab === "Supply map" && (
           <>
             <Heading
-              title="H3 supply intelligence"
-              sub="Hexagonal supply zones grouped by material and location. H3 cells show proximity, not road routes."
+              title="Supply intelligence map"
+              sub="Approximate supply zones grouped by material and location. These are location clusters, not road routes."
             />
 
             <div className="map-wrap">
@@ -1000,7 +1023,7 @@ export default function App() {
             </div>
 
             <p className="muted">
-              {supply.length} active H3 zones ·{" "}
+              {supply.length} approximate supply zones ·{" "}
               {supply
                 .reduce((a, x) => a + x.quantity, 0)
                 .toFixed(1)}{" "}
@@ -1013,7 +1036,7 @@ export default function App() {
           <>
             <Heading
               title="Collection & processor matching"
-              sub="Rule-based suggestions from compatible material and shared H3 zones. Review before confirming."
+              sub="Suggestions group compatible material and approximate locations. Review each request before submitting."
             />
 
             <div className="stack">
@@ -1024,7 +1047,7 @@ export default function App() {
                 >
                   <div>
                     <span className="eyebrow">
-                      SUGGESTED COLLECTION · H3 {s.cell}
+                      SUGGESTED COLLECTION · ZONE {s.cell}
                     </span>
                     <h3>
                       {s.material} · {s.quantity} tonnes
@@ -1035,30 +1058,23 @@ export default function App() {
                     </small>
                   </div>
 
-                  <button
+                  {s.canRequest && <button
                     className="primary"
                     onClick={async () => {
-                      for (const id of s.lot_ids) {
-                        try {
-                          await api(
-                            `/api/listings/${id}/status`,
-                            {
-                              method: "PATCH",
-                              body: JSON.stringify({
-                                status: "Collection requested",
-                                note: "Aggregator accepted suggested group"
-                              })
-                            }
-                          );
-                        } catch (e) {
-                          setNotice(e.message);
+                      try {
+                        for (const id of s.lot_ids) {
+                          await api(`/api/collections/${id}/request`, { method: "POST", body: JSON.stringify({}) });
                         }
+                        trackEvent("collection_request", { material: s.material, listing_count: s.lot_ids.length });
+                        setNotice("Collection requests submitted.");
+                        await refresh();
+                      } catch (e) {
+                        setNotice(e.message);
                       }
-                      await refresh();
                     }}
                   >
                     Request collection
-                  </button>
+                  </button>}
                 </article>
               ))}
 
@@ -1086,7 +1102,7 @@ export default function App() {
             <LotTable
               lots={lots.filter(
                 x =>
-                  x.status === "Collection requested" ||
+                  x.status === "Requested" ||
                   x.status === "Collected"
               )}
               actionLabel="Mark collected"
@@ -1287,11 +1303,11 @@ export default function App() {
                 {lots.map(x => (
                   <article
                     className="card rowcard"
-                    key={x.id}
+                    key={x.id || x._id}
                   >
                     <div>
                       <b>
-                        {x.name} · {x.quantity} tonnes
+                        {x.material || x.name} · {x.quantity} {x.unit || "tonnes"}
                       </b>
                       <p className="muted">
                         {x.location} · {x.status}
@@ -1300,23 +1316,13 @@ export default function App() {
 
                     <button
                       className="secondary"
-                      onClick={() => showTrace(x.id)}
+                      onClick={() => showTrace(x.id || x._id)}
                     >
                       Open passport →
                     </button>
                   </article>
                 ))}
 
-                {batches.map(b => (
-                  <div className="card rowcard" key={b.id}>
-                    <div>
-                      <b>Batch · {b.material}</b>
-                      <p>
-                        {b.quantity} tonnes · {b.status}
-                      </p>
-                    </div>
-                  </div>
-                ))}
               </div>
             )}
           </>
@@ -1472,7 +1478,7 @@ function LotTable({
           {lots.map(x => (
             <tr key={x.id || x._id}>
               <td>
-                <b>{x.name || x.material}</b>
+                <b>{x.material || x.name}</b>
                 <small>{x.owner_name || x.farmerName || ""}</small>
               </td>
               <td>{x.quantity} t</td>
@@ -1480,7 +1486,7 @@ function LotTable({
               <td>
                 <span className="status">{x.status}</span>
               </td>
-              <td>{x.date || x.availabilityDate}</td>
+              <td>{x.date || (x.availabilityDate ? new Date(x.availabilityDate).toLocaleDateString() : "—")}</td>
               <td>
                 <button
                   className="text-btn"
@@ -1492,7 +1498,7 @@ function LotTable({
                 {actionLabel &&
                   (
                     (actionStatus === "Collected" &&
-                      x.status === "Collection requested") ||
+                      x.status === "Requested") ||
                     (actionStatus === "Received" &&
                       x.status === "Collected")
                   ) && (
@@ -1569,7 +1575,7 @@ function ProcessorFinder() {
           onClick={async () => {
             try {
               const response = await api(
-                `/api/processors?material=${encodeURIComponent(
+                `/api/matching/processors?material=${encodeURIComponent(
                   material
                 )}&quantity=${quantity}`
               );
@@ -1593,7 +1599,7 @@ function ProcessorFinder() {
       {error && <p className="alert">{error}</p>}
 
       {matches.map(m => (
-        <p key={m.facility_name}>
+        <p key={m.id || m.facility_name}>
           <b>{m.facility_name}</b> · {m.location}
           <small> — {(m.reasons || []).join(" · ")}</small>
         </p>
@@ -1605,5 +1611,47 @@ function ProcessorFinder() {
         </p>
       )}
     </div>
+  );
+}
+function FeedbackForm() {
+  const [form, setForm] = useState({ name: '', email: '', category: 'General', message: '', website: '' });
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState('');
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setResult('');
+    try {
+      const data = await api('/api/feedback', { method: 'POST', body: JSON.stringify(form) });
+      setResult(data.message || 'Thank you for your feedback.');
+      setForm({ name: '', email: '', category: 'General', message: '', website: '' });
+      trackEvent('feedback_submitted', { feedback_category: form.category });
+    } catch (error) {
+      setResult(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="feedback-section">
+      <div>
+        <span className="eyebrow">HELP US IMPROVE AGRIGRID</span>
+        <h2>Share your feedback.</h2>
+        <p>Report an issue, suggest a feature or tell us how the platform can work better for your team.</p>
+      </div>
+      <form onSubmit={submit} className="feedback-form">
+        <div className="feedback-form-row">
+          <label>Name<input required maxLength="80" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
+          <label>Email<input type="email" required maxLength="254" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></label>
+        </div>
+        <label>Category<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}><option>General</option><option>Bug report</option><option>Feature request</option><option>Support</option></select></label>
+        <label>Message<textarea required minLength="10" maxLength="2000" rows="4" value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} placeholder="Tell us what happened or what you would like to see…" /></label>
+        <label className="feedback-honeypot" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} /></label>
+        <button type="submit" className="onboard-primary" disabled={busy}>{busy ? 'Sending…' : 'Send feedback →'}</button>
+        {result && <p className="feedback-result" role="status">{result}</p>}
+      </form>
+    </section>
   );
 }

@@ -1,15 +1,29 @@
+# Node dependencies and build output
 node_modules/
 **/node_modules/
 dist/
 **/dist/
+coverage/
+
+# Local secrets and environment files
 .env
-**/.env
 .env.*
+**/.env
 **/.env.*
 !.env.example
-venv/
-.venv/
-**/venv/
-**/.venv/
+!**/.env.example
+
+# Vercel and local tooling
 .vercel/
 .DS_Store
+
+# Database exports and backups
+backups/
+**/backups/
+*.archive
+*.archive.gz
+*.dump
+
+# Logs
+*.log
+npm-debug.log*
